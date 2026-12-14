@@ -1,0 +1,444 @@
+
+/* =====================================
+   ADMIN SECTION HEADER
+===================================== */
+
+.admin-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.admin-section-header h2 {
+  margin: 0;
+}
+
+/* =====================================
+   ADD JOB BUTTON
+===================================== */
+
+.admin-add-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: #16a34a;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-add-button:hover {
+  background: #15803d;
+}
+
+/* =====================================
+   JOB FORM
+===================================== */
+
+.admin-job-form {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  padding: 24px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+}
+
+.admin-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.admin-form-heading h3 {
+  margin: 0;
+  color: #172554;
+  font-size: 20px;
+}
+
+.admin-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #64748b;
+  padding: 5px;
+}
+
+.admin-close-button:hover {
+  color: #dc2626;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.admin-form-group input,
+.admin-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  background: white;
+}
+
+.admin-form-group input:focus,
+.admin-form-group textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.admin-form-group textarea {
+  resize: vertical;
+}
+
+.admin-full-width {
+  grid-column: 1 / -1;
+}
+
+.admin-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.admin-save-button,
+.admin-cancel-button {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-save-button {
+  background: #2563eb;
+  color: white;
+}
+
+.admin-save-button:hover {
+  background: #1d4ed8;
+}
+
+.admin-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-cancel-button {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.admin-cancel-button:hover {
+  background: #cbd5e1;
+}
+
+/* =====================================
+   JOB EDIT AND DELETE BUTTONS
+===================================== */
+
+.admin-job-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-edit-button,
+.admin-delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-edit-button {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.admin-edit-button:hover {
+  background: #bfdbfe;
+}
+
+.admin-delete-button {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.admin-delete-button:hover {
+  background: #fecaca;
+}
+
+/* =====================================
+   USER ACTION BUTTONS
+===================================== */
+
+.admin-user-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 260px;
+}
+
+.admin-view-button,
+.admin-resume-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-view-button {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.admin-view-button:hover {
+  background: #bfdbfe;
+}
+
+.admin-resume-button {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.admin-resume-button:hover {
+  background: #bbf7d0;
+}
+
+.admin-user-actions .admin-delete-button {
+  height: 32px;
+  font-size: 12px;
+}
+
+/* =====================================
+   USER DETAILS MODAL
+===================================== */
+
+.admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.admin-user-modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+.admin-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-modal-header h2 {
+  margin: 0;
+  font-size: 21px;
+  color: #172554;
+}
+
+.admin-user-info {
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 22px;
+}
+
+.admin-user-info p {
+  margin: 9px 0;
+  color: #475569;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.admin-user-info strong {
+  color: #0f172a;
+}
+
+/* =====================================
+   RESUME HISTORY
+===================================== */
+
+.admin-resume-heading {
+  margin: 20px 0 14px;
+  color: #172554;
+  font-size: 17px;
+}
+
+.admin-resume-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.admin-resume-card {
+  padding: 17px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  transition: 0.2s ease;
+}
+
+.admin-resume-card:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.admin-resume-card h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 13px;
+  color: #1d4ed8;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.admin-resume-card p {
+  margin: 8px 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-resume-card strong {
+  color: #0f172a;
+}
+
+/* =====================================
+   MODAL ACTIONS
+===================================== */
+
+.admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* =====================================
+   ADMIN MESSAGE
+===================================== */
+
+.admin-message {
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 14px;
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 768px) {
+  .admin-modal-overlay {
+    padding: 10px;
+  }
+
+  .admin-user-modal {
+    max-height: 90vh;
+    padding: 18px;
+  }
+
+  .admin-user-actions {
+    min-width: 230px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-full-width {
+    grid-column: auto;
+  }
+
+  .admin-job-form {
+    padding: 16px;
+  }
+
+  .admin-form-actions {
+    flex-direction: column;
+  }
+
+  .admin-save-button,
+  .admin-cancel-button {
+    width: 100%;
+  }
+
+  .admin-user-actions {
+    min-width: 0;
+  }
+
+  .admin-user-modal {
+    padding: 15px;
+  }
+
+  .admin-modal-header h2 {
+    font-size: 18px;
+  }
+}

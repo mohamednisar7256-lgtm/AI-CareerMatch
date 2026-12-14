@@ -1,0 +1,264 @@
+
+.roadmap-page {
+  min-height: 100vh;
+  background: #f5f7ff;
+  font-family: Arial, sans-serif;
+  color: #172554;
+}
+
+/* Navigation */
+.roadmap-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 8%;
+  background: white;
+  box-shadow: 0 2px 10px #00000010;
+}
+
+.roadmap-nav h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.roadmap-nav h2 span {
+  color: #635bff;
+}
+
+.roadmap-nav a {
+  color: #635bff;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* Header */
+.roadmap-header {
+  text-align: center;
+  padding: 55px 20px 35px;
+}
+
+.roadmap-header p {
+  color: #635bff;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.roadmap-header h1 {
+  font-size: 38px;
+  margin: 15px 0;
+}
+
+.roadmap-header span {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+/* Main Content */
+.roadmap-content {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px 25px 60px;
+}
+
+/* Job Selector */
+.roadmap-selector {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px #00000008;
+}
+
+.roadmap-selector label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.roadmap-selector select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+  background: white;
+  color: #172554;
+}
+
+/* Progress */
+.roadmap-progress {
+  background: white;
+  padding: 28px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 15px #00000008;
+}
+
+.roadmap-progress h2 {
+  font-size: 21px;
+  margin-top: 0;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  color: #64748b;
+}
+
+.progress-info strong {
+  color: #635bff;
+  font-size: 20px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-bar div {
+  height: 100%;
+  background: #635bff;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+/* Roadmap List */
+.roadmap-list > h2 {
+  font-size: 25px;
+  margin-bottom: 22px;
+}
+
+.roadmap-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 15px #00000006;
+  transition: 0.3s;
+}
+
+.roadmap-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #00000010;
+}
+
+.roadmap-number {
+  min-width: 42px;
+  height: 42px;
+  background: #eef2ff;
+  color: #635bff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.roadmap-details {
+  flex: 1;
+}
+
+.roadmap-details h3 {
+  font-size: 19px;
+  margin: 0 0 8px;
+  text-transform: capitalize;
+}
+
+.roadmap-details p {
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0 0 10px;
+}
+
+.roadmap-details a {
+  color: #635bff;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.roadmap-details a:hover {
+  text-decoration: underline;
+}
+
+/* Checkbox */
+.roadmap-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #475569;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.roadmap-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #635bff;
+  cursor: pointer;
+}
+
+/* Empty Message */
+.roadmap-empty {
+  background: white;
+  padding: 30px;
+  text-align: center;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px #00000008;
+}
+
+.roadmap-empty p {
+  color: #64748b;
+}
+
+.roadmap-empty a {
+  color: #635bff;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .roadmap-nav {
+    padding: 18px 5%;
+  }
+
+  .roadmap-header h1 {
+    font-size: 28px;
+  }
+
+  .roadmap-content {
+    padding: 15px;
+  }
+
+  .roadmap-card {
+    flex-wrap: wrap;
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .roadmap-details {
+    min-width: 65%;
+  }
+
+  .roadmap-check {
+    margin-left: 54px;
+  }
+
+  .roadmap-progress {
+    padding: 20px;
+  }
+}
