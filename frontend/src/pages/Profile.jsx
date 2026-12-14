@@ -5,7 +5,7 @@ import axios from 'axios'
 import { User, FileText, Trash2, Calendar, GraduationCap, Briefcase, Upload, RefreshCw } from 'lucide-react'
 import './Profile.css'
 
-const API = 'http://127.0.0.1:8000/api'
+const API = `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api`
 
 function Profile() {
   const [profile, setProfile] = useState(null)

@@ -31,7 +31,7 @@ function LearningRoadmap() {
     const fetchJobs = async () => {
       try {
         const response = await axios.get(
-          `http://127.0.0.1:8000/api/jobs/recommend/?resume_id=${resumeId}`,
+          `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/jobs/recommend/?resume_id=${resumeId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`

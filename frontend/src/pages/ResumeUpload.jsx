@@ -66,7 +66,7 @@ function ResumeUpload() {
 
     try {
       const response = await axios.post(
-        'http://127.0.0.1:8000/api/resume/upload/',
+        `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/resume/upload/`,
         formData,
         {
           headers: {
