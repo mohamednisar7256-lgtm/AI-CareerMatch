@@ -2,6 +2,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  GraduationCap,
+  Sparkles,
+  Target
+} from 'lucide-react'
 import './LearningRoadmap.css'
 
 function LearningRoadmap() {
@@ -44,8 +53,10 @@ function LearningRoadmap() {
         setJobs(recommendations)
 
         if (recommendations.length > 0) {
-          setSelectedJob(String(recommendations[0].id || 0))
+          const firstJobId = recommendations[0].id ?? 0
+          setSelectedJob(String(firstJobId))
         }
+
       } catch (error) {
         console.error(
           'ROADMAP ERROR:',
@@ -66,6 +77,7 @@ function LearningRoadmap() {
         }
 
         setMessage('Unable to load learning roadmap.')
+
       } finally {
         setLoading(false)
       }
@@ -76,7 +88,7 @@ function LearningRoadmap() {
 
   const currentJob = jobs.find(
     (job, index) =>
-      String(job.id || index) === selectedJob
+      String(job.id ?? index) === selectedJob
   )
 
   const learningOrder = [
@@ -115,10 +127,14 @@ function LearningRoadmap() {
 
     try {
       const savedProgress = localStorage.getItem(storageKey)
+      const parsedProgress = savedProgress
+        ? JSON.parse(savedProgress)
+        : []
 
       setCompleted(
-        savedProgress ? JSON.parse(savedProgress) : []
+        Array.isArray(parsedProgress) ? parsedProgress : []
       )
+
     } catch (error) {
       console.error('PROGRESS LOAD ERROR:', error)
       setCompleted([])
@@ -132,10 +148,14 @@ function LearningRoadmap() {
 
     setCompleted(updatedCompleted)
 
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify(updatedCompleted)
-    )
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify(updatedCompleted)
+      )
+    } catch (error) {
+      console.error('PROGRESS SAVE ERROR:', error)
+    }
   }
 
   const completedCount = roadmapSkills.filter(
@@ -161,19 +181,31 @@ function LearningRoadmap() {
     sql: 'https://www.w3schools.com/sql/',
     django: 'https://docs.djangoproject.com/',
     react: 'https://react.dev/learn',
-    git: 'https://git-scm.com/doc'
+    git: 'https://git-scm.com/doc',
+    html: 'https://developer.mozilla.org/en-US/docs/Web/HTML',
+    css: 'https://developer.mozilla.org/en-US/docs/Web/CSS',
+    javascript: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript'
   }
 
   return (
     <div className="roadmap-page">
 
       <nav className="roadmap-nav">
-        <h2>Career<span>Match</span></h2>
-        <Link to="/dashboard">Back to Dashboard</Link>
+        <h2>
+          Career<span>Match</span>
+        </h2>
+
+        <Link to="/dashboard">
+          <ArrowLeft size={16} />
+          Back to Dashboard
+        </Link>
       </nav>
 
       <section className="roadmap-header">
-        <p>AI POWERED LEARNING PLATFORM</p>
+        <p>
+          <Sparkles size={15} />
+          AI POWERED LEARNING PLATFORM
+        </p>
 
         <h1>Your Learning Roadmap</h1>
 
@@ -185,7 +217,10 @@ function LearningRoadmap() {
       <section className="roadmap-content">
 
         {loading && (
-          <p>Preparing your learning roadmap...</p>
+          <div className="roadmap-empty">
+            <BookOpen size={30} />
+            <p>Preparing your learning roadmap...</p>
+          </div>
         )}
 
         {message && (
@@ -196,7 +231,9 @@ function LearningRoadmap() {
         )}
 
         {!loading && !message && jobs.length === 0 && (
-          <p>No job recommendations available.</p>
+          <div className="roadmap-empty">
+            <p>No job recommendations available.</p>
+          </div>
         )}
 
         {!loading && !message && jobs.length > 0 && (
@@ -210,8 +247,8 @@ function LearningRoadmap() {
               >
                 {jobs.map((job, index) => (
                   <option
-                    key={job.id || index}
-                    value={String(job.id || index)}
+                    key={job.id ?? index}
+                    value={String(job.id ?? index)}
                   >
                     {job.title} - {job.company}
                   </option>
@@ -222,15 +259,18 @@ function LearningRoadmap() {
             {currentJob && (
               <>
                 <div className="roadmap-progress">
-                  <h2>Learning Progress</h2>
-
                   <div className="progress-info">
-                    <span>
-                      {completedCount} of {roadmapSkills.length} skills completed
-                    </span>
+                    <h2>
+                      <Target size={20} />
+                      Learning Progress
+                    </h2>
 
                     <strong>{progress}%</strong>
                   </div>
+
+                  <span>
+                    {completedCount} of {roadmapSkills.length} skills completed
+                  </span>
 
                   <div className="progress-bar">
                     <div style={{ width: `${progress}%` }} />
@@ -238,50 +278,66 @@ function LearningRoadmap() {
                 </div>
 
                 <div className="roadmap-list">
-                  <h2>Recommended Learning Path</h2>
+                  <h2>
+                    <GraduationCap size={22} />
+                    Recommended Learning Path
+                  </h2>
 
                   {roadmapSkills.length > 0 ? (
-                    roadmapSkills.map((skill, index) => (
-                      <div className="roadmap-card" key={skill}>
+                    roadmapSkills.map((skill, index) => {
+                      const isCompleted = completed.includes(skill)
 
-                        <div className="roadmap-number">
-                          {index + 1}
+                      return (
+                        <div
+                          className={`roadmap-card ${isCompleted ? 'completed' : ''}`}
+                          key={skill}
+                        >
+                          <div className="roadmap-number">
+                            {index + 1}
+                          </div>
+
+                          <div className="roadmap-details">
+                            <h3>{skill}</h3>
+
+                            <p>
+                              Learn {skill} fundamentals and practice
+                              with small projects.
+                            </p>
+
+                            {resources[skill.toLowerCase()] && (
+                              <a
+                                href={resources[skill.toLowerCase()]}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Start Learning →
+                              </a>
+                            )}
+                          </div>
+
+                          <label className="roadmap-check">
+                            <input
+                              type="checkbox"
+                              checked={isCompleted}
+                              onChange={() => toggleSkill(skill)}
+                            />
+
+                            {isCompleted ? (
+                              <CheckCircle2 size={18} />
+                            ) : (
+                              <Circle size={18} />
+                            )}
+
+                            Done
+                          </label>
                         </div>
-
-                        <div className="roadmap-details">
-                          <h3>{skill}</h3>
-
-                          <p>
-                            Learn {skill} fundamentals and practice
-                            with small projects.
-                          </p>
-
-                          {resources[skill.toLowerCase()] && (
-                            <a
-                              href={resources[skill.toLowerCase()]}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Start Learning →
-                            </a>
-                          )}
-                        </div>
-
-                        <label className="roadmap-check">
-                          <input
-                            type="checkbox"
-                            checked={completed.includes(skill)}
-                            onChange={() => toggleSkill(skill)}
-                          />
-
-                          Done
-                        </label>
-
-                      </div>
-                    ))
+                      )
+                    })
                   ) : (
                     <div className="roadmap-empty">
-                      <h3>Excellent! 🎉</h3>
+                      <CheckCircle2 size={35} />
+
+                      <h3>Excellent!</h3>
 
                       <p>
                         You have all the required skills for this job.

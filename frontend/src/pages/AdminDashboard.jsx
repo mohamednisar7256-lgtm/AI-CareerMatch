@@ -15,7 +15,15 @@ import {
   X,
   Eye,
   FileSearch,
-  Download
+  Download,
+  Crown,
+  Sparkles,
+  MapPin,
+  GraduationCap,
+  Activity,
+  Search,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react'
 import './AdminDashboard.css'
 
@@ -42,6 +50,7 @@ function AdminDashboard() {
 
   const [users, setUsers] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
+  const [searchTerm, setSearchTerm] = useState('')
   const usersPerPage = 5
 
   const [jobs, setJobs] = useState([])
@@ -58,19 +67,9 @@ function AdminDashboard() {
   const [showUserModal, setShowUserModal] = useState(false)
   const [userModalLoading, setUserModalLoading] = useState(false)
   const [modalTitle, setModalTitle] = useState('')
+
   const [downloadingId, setDownloadingId] = useState(null)
   const [previewingId, setPreviewingId] = useState(null)
-
-  // PAGINATION
-  const indexOfLastUser = currentPage * usersPerPage
-  const indexOfFirstUser = indexOfLastUser - usersPerPage
-
-  const currentUsers = users.slice(
-    indexOfFirstUser,
-    indexOfLastUser
-  )
-
-  const totalPages = Math.ceil(users.length / usersPerPage)
 
   const getConfig = () => ({
     headers: {
@@ -78,7 +77,23 @@ function AdminDashboard() {
     }
   })
 
-  // LOAD ADMIN DASHBOARD DATA
+  const filteredUsers = users.filter(user =>
+    `${user.username || ''} ${user.email || ''}`
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase())
+  )
+
+  const totalPages = Math.ceil(filteredUsers.length / usersPerPage)
+
+  const currentUsers = filteredUsers.slice(
+    (currentPage - 1) * usersPerPage,
+    currentPage * usersPerPage
+  )
+
+  // ==============================
+  // LOAD ADMIN DASHBOARD
+  // ==============================
+
   const fetchAdminData = async () => {
     if (!localStorage.getItem('access_token')) {
       navigate('/login')
@@ -102,6 +117,8 @@ function AdminDashboard() {
       setCurrentPage(1)
 
     } catch (error) {
+      console.error('Admin Dashboard Error:', error)
+
       if (error.response?.status === 401) {
         localStorage.removeItem('access_token')
         localStorage.removeItem('refresh_token')
@@ -123,7 +140,10 @@ function AdminDashboard() {
     fetchAdminData()
   }, [])
 
+  // ==============================
   // LOGOUT
+  // ==============================
+
   const handleLogout = () => {
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
@@ -135,7 +155,10 @@ function AdminDashboard() {
     navigate('/login')
   }
 
-  // JOB FORM INPUT
+  // ==============================
+  // JOB FORM
+  // ==============================
+
   const handleInputChange = (e) => {
     const { name, value } = e.target
 
@@ -168,9 +191,13 @@ function AdminDashboard() {
     setMessage('')
   }
 
-  // ADD OR UPDATE JOB
+  // ==============================
+  // ADD / UPDATE JOB
+  // ==============================
+
   const handleJobSubmit = async (e) => {
     e.preventDefault()
+
     setSaving(true)
     setMessage('')
 
@@ -200,6 +227,8 @@ function AdminDashboard() {
       await fetchAdminData()
 
     } catch (error) {
+      console.error('Job Save Error:', error)
+
       setMessage(
         error.response?.data?.error ||
         error.response?.data?.detail ||
@@ -210,7 +239,10 @@ function AdminDashboard() {
     }
   }
 
+  // ==============================
   // DELETE JOB
+  // ==============================
+
   const handleDeleteJob = async (jobId) => {
     const confirmed = window.confirm(
       'Are you sure you want to delete this job?'
@@ -228,6 +260,8 @@ function AdminDashboard() {
       await fetchAdminData()
 
     } catch (error) {
+      console.error('Delete Job Error:', error)
+
       setMessage(
         error.response?.data?.detail ||
         'Unable to delete job.'
@@ -235,7 +269,10 @@ function AdminDashboard() {
     }
   }
 
+  // ==============================
   // VIEW USER DETAILS
+  // ==============================
+
   const handleViewUser = async (userId) => {
     setUserModalLoading(true)
     setShowUserModal(true)
@@ -254,17 +291,24 @@ function AdminDashboard() {
       setUserResumes(response.data.resumes || [])
 
     } catch (error) {
+      console.error('View User Error:', error)
+
       setMessage(
         error.response?.data?.detail ||
         'Unable to load user details.'
       )
+
       setShowUserModal(false)
+
     } finally {
       setUserModalLoading(false)
     }
   }
 
-  // VIEW USER RESUME HISTORY
+  // ==============================
+  // VIEW RESUME HISTORY
+  // ==============================
+
   const handleViewResumes = async (userId) => {
     setUserModalLoading(true)
     setShowUserModal(true)
@@ -287,18 +331,54 @@ function AdminDashboard() {
       setUserResumes(response.data.resumes || [])
 
     } catch (error) {
+      console.error('Resume History Error:', error)
+
       setMessage(
         error.response?.data?.detail ||
         'Unable to load resume history.'
       )
+
       setShowUserModal(false)
+
     } finally {
       setUserModalLoading(false)
     }
   }
 
-  // DOWNLOAD USER RESUME PDF
+  // ==============================
+  // READ API ERROR MESSAGE
+  // ==============================
+
+  const getPdfErrorMessage = async (error) => {
+    const data = error.response?.data
+
+    if (data instanceof Blob) {
+      try {
+        const errorText = await data.text()
+        const parsed = JSON.parse(errorText)
+
+        return parsed.error || parsed.detail || errorText
+      } catch {
+        return 'Server returned an invalid PDF response.'
+      }
+    }
+
+    return (
+      data?.error ||
+      data?.detail ||
+      error.message ||
+      'Unknown error'
+    )
+  }
+
+  // ==============================
+  // DOWNLOAD RESUME PDF
+  // ==============================
+
   const handleDownloadResume = async (resumeId, fileName) => {
+    console.log('Download clicked:', resumeId)
+    console.log('API URL:', API)
+
     setDownloadingId(resumeId)
     setMessage('')
 
@@ -311,34 +391,77 @@ function AdminDashboard() {
         }
       )
 
+      const contentType = response.headers['content-type'] || ''
+
+      if (
+        !contentType.includes('application/pdf') &&
+        !contentType.includes('application/octet-stream')
+      ) {
+        throw new Error('Server did not return a PDF file.')
+      }
+
       const blob = new Blob(
         [response.data],
         { type: 'application/pdf' }
       )
 
+      if (blob.size === 0) {
+        throw new Error('Downloaded PDF file is empty.')
+      }
+
       const downloadUrl = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
 
+      let downloadName = fileName || `resume_${resumeId}.pdf`
+
+      if (!downloadName.toLowerCase().endsWith('.pdf')) {
+        downloadName += '.pdf'
+      }
+
       link.href = downloadUrl
-      link.download = fileName || `resume_${resumeId}.pdf`
+      link.download = downloadName
 
       document.body.appendChild(link)
       link.click()
-      link.remove()
+      document.body.removeChild(link)
 
-      window.URL.revokeObjectURL(downloadUrl)
+      setTimeout(() => {
+        window.URL.revokeObjectURL(downloadUrl)
+      }, 2000)
 
-      setMessage('Resume downloaded successfully!')
+      setMessage('Resume download started successfully!')
 
     } catch (error) {
-      setMessage('Unable to download resume PDF.')
+      console.error('PDF Download Error:', error)
+
+      const errorMessage = await getPdfErrorMessage(error)
+
+      console.error('Download Server Error:', errorMessage)
+
+      if (error.response?.status === 401) {
+        setMessage('Session expired. Please login again.')
+      } else if (error.response?.status === 403) {
+        setMessage('Admin permission denied.')
+      } else if (error.response?.status === 404) {
+        setMessage('Resume file not found.')
+      } else {
+        setMessage(`Unable to download PDF: ${errorMessage}`)
+      }
+
     } finally {
       setDownloadingId(null)
     }
   }
 
-  // PREVIEW USER RESUME PDF
+  // ==============================
+  // PREVIEW RESUME PDF
+  // ==============================
+
   const handlePreviewResume = async (resumeId) => {
+    console.log('Preview clicked:', resumeId)
+    console.log('API URL:', API)
+
+    // Open window immediately to avoid popup blocking.
     const previewWindow = window.open('about:blank', '_blank')
 
     if (!previewWindow) {
@@ -358,26 +481,63 @@ function AdminDashboard() {
         }
       )
 
+      const contentType = response.headers['content-type'] || ''
+
+      if (
+        !contentType.includes('application/pdf') &&
+        !contentType.includes('application/octet-stream')
+      ) {
+        throw new Error('Server did not return a PDF file.')
+      }
+
       const blob = new Blob(
         [response.data],
         { type: 'application/pdf' }
       )
 
+      if (blob.size === 0) {
+        throw new Error('PDF file is empty.')
+      }
+
       const previewUrl = window.URL.createObjectURL(blob)
 
       previewWindow.location.href = previewUrl
 
+      // Keep the URL alive while the PDF tab is open.
+      setTimeout(() => {
+        window.URL.revokeObjectURL(previewUrl)
+      }, 60000)
+
       setMessage('Resume preview opened successfully!')
 
     } catch (error) {
+      console.error('PDF Preview Error:', error)
+
+      const errorMessage = await getPdfErrorMessage(error)
+
+      console.error('Preview Server Error:', errorMessage)
+
       previewWindow.close()
-      setMessage('Unable to preview resume PDF.')
+
+      if (error.response?.status === 401) {
+        setMessage('Session expired. Please login again.')
+      } else if (error.response?.status === 403) {
+        setMessage('Admin permission denied.')
+      } else if (error.response?.status === 404) {
+        setMessage('Resume file not found.')
+      } else {
+        setMessage(`Unable to preview PDF: ${errorMessage}`)
+      }
+
     } finally {
       setPreviewingId(null)
     }
   }
 
+  // ==============================
   // DELETE USER
+  // ==============================
+
   const handleDeleteUser = async (userId, username) => {
     const confirmed = window.confirm(
       `Are you sure you want to delete ${username} and all their resumes? This action cannot be undone.`
@@ -399,6 +559,8 @@ function AdminDashboard() {
       await fetchAdminData()
 
     } catch (error) {
+      console.error('Delete User Error:', error)
+
       setMessage(
         error.response?.data?.error ||
         error.response?.data?.detail ||
@@ -407,537 +569,857 @@ function AdminDashboard() {
     }
   }
 
+  // ==============================
+  // CLOSE USER MODAL
+  // ==============================
+
   const closeUserModal = () => {
     setShowUserModal(false)
     setSelectedUser(null)
     setUserResumes([])
   }
 
+  // ==============================
+  // LOADING SCREEN
+  // ==============================
+
   if (loading) {
     return (
       <div className="admin-loading">
-        <h2>Loading Admin Dashboard...</h2>
+        <div className="admin-loading-orbit">
+          <Crown size={34} />
+        </div>
+
+        <h2>Preparing Royal Dashboard</h2>
+
+        <p>Loading your administration workspace...</p>
       </div>
     )
   }
 
+  // ==============================
+  // MAIN DASHBOARD
+  // ==============================
+
   return (
     <div className="admin-dashboard">
 
+      <div className="admin-background-glow" />
+
       {/* HEADER */}
+
       <header className="admin-header">
-        <div>
-          <h1>CareerMatch Admin</h1>
-          <p>Manage users, resumes and job opportunities.</p>
+
+        <div className="admin-brand">
+
+          <div className="admin-brand-icon">
+            <Crown size={25} />
+          </div>
+
+          <div>
+            <h1>Career<span>Match</span></h1>
+            <p>ROYAL ADMINISTRATION PANEL</p>
+          </div>
+
         </div>
 
         <div className="admin-header-actions">
-          <button onClick={fetchAdminData}>
+
+          <button
+            type="button"
+            className="admin-refresh-button"
+            onClick={fetchAdminData}
+          >
             <RefreshCw size={17} />
             Refresh
           </button>
 
-          <button onClick={handleLogout} className="admin-logout">
+          <button
+            type="button"
+            className="admin-logout"
+            onClick={handleLogout}
+          >
             <LogOut size={17} />
             Logout
           </button>
+
         </div>
+
       </header>
 
-      {message && (
-        <div className="admin-message">
-          {message}
-        </div>
-      )}
+      <main className="admin-main">
 
-      {/* DASHBOARD STATISTICS */}
-      <section className="admin-stats">
+        {/* WELCOME */}
 
-        <div className="admin-stat-card">
-          <Users size={30} />
+        <section className="admin-welcome">
+
           <div>
-            <h3>Total Users</h3>
-            <h2>{stats.total_users}</h2>
+
+            <p className="admin-eyebrow">
+              <Sparkles size={15} />
+              CONTROL CENTER
+            </p>
+
+            <h2>
+              Welcome to the <span>Royal Panel</span>
+            </h2>
+
+            <p>
+              Manage your users, resumes and career opportunities
+              from one place.
+            </p>
+
           </div>
-        </div>
 
-        <div className="admin-stat-card">
-          <FileText size={30} />
-          <div>
-            <h3>Total Resumes</h3>
-            <h2>{stats.total_resumes}</h2>
+          <div className="admin-welcome-icon">
+            <Crown size={62} />
           </div>
-        </div>
 
-        <div className="admin-stat-card">
-          <Briefcase size={30} />
-          <div>
-            <h3>Total Jobs</h3>
-            <h2>{stats.total_jobs}</h2>
+        </section>
+
+        {/* MESSAGE */}
+
+        {message && (
+          <div className="admin-message">
+
+            <Activity size={18} />
+
+            {message}
+
+            <button
+              type="button"
+              onClick={() => setMessage('')}
+              aria-label="Dismiss message"
+            >
+              <X size={17} />
+            </button>
+
           </div>
-        </div>
+        )}
 
-        <div className="admin-stat-card">
-          <ShieldCheck size={30} />
-          <div>
-            <h3>Total Admins</h3>
-            <h2>{stats.total_admins}</h2>
+        {/* STATISTICS */}
+
+        <section className="admin-stats">
+
+          <div className="admin-stat-card">
+
+            <div className="admin-stat-icon">
+              <Users size={24} />
+            </div>
+
+            <div>
+              <p>Total Users</p>
+              <h2>{stats.total_users}</h2>
+              <span>Registered members</span>
+            </div>
+
           </div>
-        </div>
 
-      </section>
+          <div className="admin-stat-card">
 
-      {/* REGISTERED USERS */}
-      <section className="admin-section">
+            <div className="admin-stat-icon">
+              <FileText size={24} />
+            </div>
 
-        <div className="admin-section-header">
-          <h2>Registered Users</h2>
-        </div>
+            <div>
+              <p>Total Resumes</p>
+              <h2>{stats.total_resumes}</h2>
+              <span>Uploaded documents</span>
+            </div>
 
-        {users.length === 0 ? (
-          <p>No registered users found.</p>
-        ) : (
-          <>
+          </div>
+
+          <div className="admin-stat-card">
+
+            <div className="admin-stat-icon">
+              <Briefcase size={24} />
+            </div>
+
+            <div>
+              <p>Total Jobs</p>
+              <h2>{stats.total_jobs}</h2>
+              <span>Career opportunities</span>
+            </div>
+
+          </div>
+
+          <div className="admin-stat-card">
+
+            <div className="admin-stat-icon">
+              <ShieldCheck size={24} />
+            </div>
+
+            <div>
+              <p>Total Admins</p>
+              <h2>{stats.total_admins}</h2>
+              <span>System administrators</span>
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* USERS SECTION */}
+
+        <section className="admin-section">
+
+          <div className="admin-section-header">
+
+            <div>
+              <p className="admin-eyebrow">MEMBER DIRECTORY</p>
+              <h2>Registered Users</h2>
+              <span>View and manage registered accounts.</span>
+            </div>
+
+            <div className="admin-search">
+              <Search size={18} />
+
+              <input
+                type="text"
+                placeholder="Search users..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value)
+                  setCurrentPage(1)
+                }}
+              />
+            </div>
+
+          </div>
+
+          {users.length === 0 ? (
+
+            <div className="admin-empty">
+              <Users size={35} />
+              <p>No registered users found.</p>
+            </div>
+
+          ) : filteredUsers.length === 0 ? (
+
+            <div className="admin-empty">
+              <Search size={35} />
+              <p>No users match your search.</p>
+            </div>
+
+          ) : (
+
+            <>
+
+              <div className="admin-table-wrapper">
+
+                <table>
+
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Username</th>
+                      <th>Email</th>
+                      <th>Resumes</th>
+                      <th>Joined Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    {currentUsers.map(user => (
+
+                      <tr key={user.id}>
+
+                        <td>#{user.id}</td>
+
+                        <td>
+                          <div className="admin-user-name">
+
+                            <div className="admin-avatar">
+                              {user.username?.charAt(0).toUpperCase()}
+                            </div>
+
+                            {user.username}
+
+                          </div>
+                        </td>
+
+                        <td>{user.email}</td>
+
+                        <td>
+                          <span className="admin-count-badge">
+                            {user.total_resumes}
+                          </span>
+                        </td>
+
+                        <td>
+                          {user.date_joined
+                            ? new Date(user.date_joined).toLocaleDateString()
+                            : '-'}
+                        </td>
+
+                        <td>
+
+                          <div className="admin-user-actions">
+
+                            <button
+                              type="button"
+                              className="admin-view-button"
+                              onClick={() => handleViewUser(user.id)}
+                              title="View User Details"
+                            >
+                              <Eye size={15} />
+                              Details
+                            </button>
+
+                            <button
+                              type="button"
+                              className="admin-resume-button"
+                              onClick={() => handleViewResumes(user.id)}
+                              title="View Resume History"
+                            >
+                              <FileSearch size={15} />
+                              Resumes
+                            </button>
+
+                            <button
+                              type="button"
+                              className="admin-delete-button"
+                              onClick={() => handleDeleteUser(
+                                user.id,
+                                user.username
+                              )}
+                              title="Delete User"
+                            >
+                              <Trash2 size={15} />
+                              Delete
+                            </button>
+
+                          </div>
+
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+              {/* PAGINATION */}
+
+              {totalPages > 1 && (
+
+                <div className="admin-pagination">
+
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(prev => prev - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    <ChevronLeft size={17} />
+                    Previous
+                  </button>
+
+                  <span>
+                    Page {currentPage} of {totalPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(prev => prev + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                    <ChevronRight size={17} />
+                  </button>
+
+                </div>
+
+              )}
+
+            </>
+
+          )}
+
+        </section>
+
+        {/* USER DETAILS / RESUME MODAL */}
+
+        {showUserModal && (
+
+          <div
+            className="admin-modal-overlay"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                closeUserModal()
+              }
+            }}
+          >
+
+            <div className="admin-user-modal">
+
+              <div className="admin-modal-header">
+
+                <div>
+                  <p className="admin-eyebrow">ACCOUNT INFORMATION</p>
+                  <h2>{modalTitle}</h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeUserModal}
+                  className="admin-close-button"
+                  aria-label="Close"
+                >
+                  <X size={22} />
+                </button>
+
+              </div>
+
+              {userModalLoading ? (
+
+                <div className="admin-modal-loading">
+                  <RefreshCw size={25} />
+                  <p>Loading user information...</p>
+                </div>
+
+              ) : (
+
+                <>
+
+                  {/* USER INFORMATION */}
+
+                  {selectedUser && (
+
+                    <div className="admin-user-info">
+
+                      {selectedUser.id && (
+                        <p>
+                          <strong>User ID:</strong> {selectedUser.id}
+                        </p>
+                      )}
+
+                      <p>
+                        <strong>Username:</strong> {selectedUser.username}
+                      </p>
+
+                      {selectedUser.email && (
+                        <p>
+                          <strong>Email:</strong> {selectedUser.email}
+                        </p>
+                      )}
+
+                      {selectedUser.date_joined && (
+                        <p>
+                          <strong>Joined Date:</strong>{' '}
+                          {new Date(
+                            selectedUser.date_joined
+                          ).toLocaleDateString()}
+                        </p>
+                      )}
+
+                      <p>
+                        <strong>Total Resumes:</strong>{' '}
+                        {selectedUser.total_resumes ?? userResumes.length}
+                      </p>
+
+                    </div>
+
+                  )}
+
+                  {/* RESUME LIST */}
+
+                  <h3 className="admin-resume-heading">
+                    Uploaded Resumes
+                  </h3>
+
+                  {userResumes.length === 0 ? (
+
+                    <div className="admin-empty">
+                      <FileText size={30} />
+                      <p>No resumes uploaded by this user.</p>
+                    </div>
+
+                  ) : (
+
+                    <div className="admin-resume-list">
+
+                      {userResumes.map(resume => (
+
+                        <div
+                          className="admin-resume-card"
+                          key={resume.id}
+                        >
+
+                          <h4>
+                            <FileText size={17} />
+                            {resume.file_name || `Resume_${resume.id}.pdf`}
+                          </h4>
+
+                          <p>
+                            <strong>Resume ID:</strong> {resume.id}
+                          </p>
+
+                          <p>
+                            <strong>Education:</strong>{' '}
+                            {resume.education || 'Not detected'}
+                          </p>
+
+                          <p>
+                            <strong>Experience:</strong>{' '}
+                            {resume.experience ?? 0} years
+                          </p>
+
+                          <p>
+                            <strong>Skills:</strong>{' '}
+                            {Array.isArray(resume.skills)
+                              ? resume.skills.join(', ')
+                              : resume.skills || 'No skills detected'}
+                          </p>
+
+                          <p>
+                            <strong>Uploaded:</strong>{' '}
+                            {resume.uploaded_at
+                              ? new Date(resume.uploaded_at).toLocaleString()
+                              : '-'}
+                          </p>
+
+                          {/* PDF BUTTONS */}
+
+                          <div className="admin-user-actions">
+
+                            <button
+                              type="button"
+                              className="admin-view-button"
+                              onClick={() => handlePreviewResume(resume.id)}
+                              disabled={
+                                previewingId === resume.id ||
+                                downloadingId === resume.id
+                              }
+                            >
+                              <Eye size={15} />
+
+                              {previewingId === resume.id
+                                ? 'Opening...'
+                                : 'Preview PDF'}
+                            </button>
+
+                            <button
+                              type="button"
+                              className="admin-resume-button"
+                              onClick={() => handleDownloadResume(
+                                resume.id,
+                                resume.file_name
+                              )}
+                              disabled={
+                                downloadingId === resume.id ||
+                                previewingId === resume.id
+                              }
+                            >
+                              <Download size={15} />
+
+                              {downloadingId === resume.id
+                                ? 'Downloading...'
+                                : 'Download PDF'}
+                            </button>
+
+                          </div>
+
+                        </div>
+
+                      ))}
+
+                    </div>
+
+                  )}
+
+                </>
+
+              )}
+
+              <div className="admin-modal-actions">
+
+                <button
+                  type="button"
+                  className="admin-cancel-button"
+                  onClick={closeUserModal}
+                >
+                  Close
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        )}
+
+        {/* JOB MANAGEMENT */}
+
+        <section className="admin-section">
+
+          <div className="admin-section-header">
+
+            <div>
+              <p className="admin-eyebrow">OPPORTUNITY MANAGEMENT</p>
+              <h2>Manage Jobs</h2>
+              <span>Create, update and maintain job listings.</span>
+            </div>
+
+            <button
+              type="button"
+              className="admin-add-button"
+              onClick={openAddForm}
+            >
+              <Plus size={18} />
+              Add New Job
+            </button>
+
+          </div>
+
+          {/* ADD / EDIT FORM */}
+
+          {showForm && (
+
+            <form
+              className="admin-job-form"
+              onSubmit={handleJobSubmit}
+            >
+
+              <div className="admin-form-heading">
+
+                <div>
+                  <p className="admin-eyebrow">JOB CONFIGURATION</p>
+
+                  <h3>
+                    {editingJobId
+                      ? 'Edit Job Details'
+                      : 'Create New Job'}
+                  </h3>
+                </div>
+
+                <button
+                  type="button"
+                  className="admin-close-button"
+                  onClick={() => setShowForm(false)}
+                >
+                  <X size={20} />
+                </button>
+
+              </div>
+
+              <div className="admin-form-grid">
+
+                <div className="admin-form-group">
+                  <label>Job Title</label>
+
+                  <input
+                    type="text"
+                    name="title"
+                    value={jobForm.title}
+                    onChange={handleInputChange}
+                    placeholder="Python Developer"
+                    required
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label>Company</label>
+
+                  <input
+                    type="text"
+                    name="company"
+                    value={jobForm.company}
+                    onChange={handleInputChange}
+                    placeholder="Infosys"
+                    required
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label>Location</label>
+
+                  <input
+                    type="text"
+                    name="location"
+                    value={jobForm.location}
+                    onChange={handleInputChange}
+                    placeholder="Chennai"
+                    required
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label>Experience (Years)</label>
+
+                  <input
+                    type="number"
+                    name="experience"
+                    value={jobForm.experience}
+                    onChange={handleInputChange}
+                    min="0"
+                    required
+                  />
+                </div>
+
+                <div className="admin-form-group admin-full-width">
+                  <label>Job Description</label>
+
+                  <textarea
+                    name="description"
+                    value={jobForm.description}
+                    onChange={handleInputChange}
+                    placeholder="Enter job description"
+                    rows="4"
+                    required
+                  />
+                </div>
+
+                <div className="admin-form-group admin-full-width">
+                  <label>Required Skills</label>
+
+                  <textarea
+                    name="required_skills"
+                    value={jobForm.required_skills}
+                    onChange={handleInputChange}
+                    placeholder="Python, SQL, Django, HTML"
+                    rows="3"
+                    required
+                  />
+                </div>
+
+              </div>
+
+              <div className="admin-form-actions">
+
+                <button
+                  type="submit"
+                  className="admin-save-button"
+                  disabled={saving}
+                >
+                  {saving
+                    ? 'Saving...'
+                    : editingJobId
+                      ? 'Update Job'
+                      : 'Save Job'}
+                </button>
+
+                <button
+                  type="button"
+                  className="admin-cancel-button"
+                  onClick={() => setShowForm(false)}
+                >
+                  Cancel
+                </button>
+
+              </div>
+
+            </form>
+
+          )}
+
+          {/* JOB TABLE */}
+
+          {jobs.length === 0 ? (
+
+            <div className="admin-empty">
+              <Briefcase size={35} />
+              <p>No jobs found.</p>
+            </div>
+
+          ) : (
+
             <div className="admin-table-wrapper">
+
               <table>
+
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Username</th>
-                    <th>Email</th>
-                    <th>Total Resumes</th>
-                    <th>Joined Date</th>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Experience</th>
+                    <th>Required Skills</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {currentUsers.map(user => (
-                    <tr key={user.id}>
-                      <td>{user.id}</td>
-                      <td>{user.username}</td>
-                      <td>{user.email}</td>
-                      <td>{user.total_resumes}</td>
+
+                  {jobs.map(job => (
+
+                    <tr key={job.id}>
+
+                      <td>{job.title}</td>
+
+                      <td>{job.company}</td>
+
                       <td>
-                        {new Date(user.date_joined).toLocaleDateString()}
+                        <MapPin size={14} />
+                        {job.location}
                       </td>
 
                       <td>
-                        <div className="admin-user-actions">
+                        <GraduationCap size={15} />
+                        {job.experience} years
+                      </td>
+
+                      <td>{job.required_skills}</td>
+
+                      <td>
+
+                        <div className="admin-job-actions">
 
                           <button
-                            className="admin-view-button"
-                            onClick={() => handleViewUser(user.id)}
-                            title="View User Details"
+                            type="button"
+                            className="admin-edit-button"
+                            onClick={() => openEditForm(job)}
+                            title="Edit Job"
                           >
-                            <Eye size={16} />
-                            Details
+                            <Pencil size={16} />
                           </button>
 
                           <button
-                            className="admin-resume-button"
-                            onClick={() => handleViewResumes(user.id)}
-                            title="View Resume History"
-                          >
-                            <FileSearch size={16} />
-                            Resumes
-                          </button>
-
-                          <button
+                            type="button"
                             className="admin-delete-button"
-                            onClick={() => handleDeleteUser(
-                              user.id,
-                              user.username
-                            )}
-                            title="Delete User"
+                            onClick={() => handleDeleteJob(job.id)}
+                            title="Delete Job"
                           >
                             <Trash2 size={16} />
-                            Delete
                           </button>
 
                         </div>
+
                       </td>
+
                     </tr>
+
                   ))}
+
                 </tbody>
+
               </table>
-            </div>
-
-            {/* PAGINATION BUTTONS */}
-            {totalPages > 1 && (
-              <div className="admin-pagination">
-
-                <button
-                  onClick={() => setCurrentPage(prev => prev - 1)}
-                  disabled={currentPage === 1}
-                >
-                  Previous
-                </button>
-
-                <span>
-                  Page {currentPage} of {totalPages}
-                </span>
-
-                <button
-                  onClick={() => setCurrentPage(prev => prev + 1)}
-                  disabled={currentPage === totalPages}
-                >
-                  Next
-                </button>
-
-              </div>
-            )}
-          </>
-        )}
-
-      </section>
-
-      {/* USER DETAILS / RESUME HISTORY MODAL */}
-      {showUserModal && (
-        <div className="admin-modal-overlay">
-
-          <div className="admin-user-modal">
-
-            <div className="admin-modal-header">
-              <h2>{modalTitle}</h2>
-
-              <button
-                type="button"
-                onClick={closeUserModal}
-                className="admin-close-button"
-              >
-                <X size={22} />
-              </button>
-            </div>
-
-            {userModalLoading ? (
-              <p>Loading user information...</p>
-            ) : (
-              <>
-                {selectedUser && (
-                  <div className="admin-user-info">
-
-                    {selectedUser.id && (
-                      <p>
-                        <strong>User ID:</strong> {selectedUser.id}
-                      </p>
-                    )}
-
-                    <p>
-                      <strong>Username:</strong> {selectedUser.username}
-                    </p>
-
-                    {selectedUser.email && (
-                      <p>
-                        <strong>Email:</strong> {selectedUser.email}
-                      </p>
-                    )}
-
-                    {selectedUser.date_joined && (
-                      <p>
-                        <strong>Joined Date:</strong>{' '}
-                        {new Date(
-                          selectedUser.date_joined
-                        ).toLocaleDateString()}
-                      </p>
-                    )}
-
-                    <p>
-                      <strong>Total Resumes:</strong>{' '}
-                      {selectedUser.total_resumes}
-                    </p>
-
-                  </div>
-                )}
-
-                <h3 className="admin-resume-heading">
-                  Uploaded Resumes
-                </h3>
-
-                {userResumes.length === 0 ? (
-                  <p>No resumes uploaded by this user.</p>
-                ) : (
-                  <div className="admin-resume-list">
-
-                    {userResumes.map(resume => (
-                      <div
-                        className="admin-resume-card"
-                        key={resume.id}
-                      >
-
-                        <h4>
-                          <FileText size={17} />
-                          {resume.file_name}
-                        </h4>
-
-                        <p>
-                          <strong>Resume ID:</strong> {resume.id}
-                        </p>
-
-                        <p>
-                          <strong>Education:</strong>{' '}
-                          {resume.education || 'Not detected'}
-                        </p>
-
-                        <p>
-                          <strong>Experience:</strong>{' '}
-                          {resume.experience ?? 0} years
-                        </p>
-
-                        <p>
-                          <strong>Skills:</strong>{' '}
-                          {resume.skills?.length
-                            ? resume.skills.join(', ')
-                            : 'No skills detected'}
-                        </p>
-
-                        <p>
-                          <strong>Uploaded:</strong>{' '}
-                          {new Date(
-                            resume.uploaded_at
-                          ).toLocaleString()}
-                        </p>
-
-                        <div className="admin-user-actions">
-
-                          <button
-                            type="button"
-                            className="admin-view-button"
-                            onClick={() => handlePreviewResume(resume.id)}
-                            disabled={previewingId === resume.id}
-                          >
-                            <Eye size={16} />
-                            {previewingId === resume.id
-                              ? 'Opening...'
-                              : 'Preview PDF'}
-                          </button>
-
-                          <button
-                            type="button"
-                            className="admin-resume-button"
-                            onClick={() => handleDownloadResume(
-                              resume.id,
-                              resume.file_name
-                            )}
-                            disabled={downloadingId === resume.id}
-                          >
-                            <Download size={16} />
-                            {downloadingId === resume.id
-                              ? 'Downloading...'
-                              : 'Download PDF'}
-                          </button>
-
-                        </div>
-
-                      </div>
-                    ))}
-
-                  </div>
-                )}
-              </>
-            )}
-
-            <div className="admin-modal-actions">
-              <button
-                className="admin-cancel-button"
-                onClick={closeUserModal}
-              >
-                Close
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* MANAGE JOBS */}
-      <section className="admin-section">
-
-        <div className="admin-section-header">
-          <h2>Manage Jobs</h2>
-
-          <button
-            className="admin-add-button"
-            onClick={openAddForm}
-          >
-            <Plus size={18} />
-            Add New Job
-          </button>
-        </div>
-
-        {showForm && (
-          <form
-            className="admin-job-form"
-            onSubmit={handleJobSubmit}
-          >
-
-            <div className="admin-form-heading">
-              <h3>{editingJobId ? 'Edit Job' : 'Add New Job'}</h3>
-
-              <button
-                type="button"
-                className="admin-close-button"
-                onClick={() => setShowForm(false)}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="admin-form-grid">
-
-              <div className="admin-form-group">
-                <label>Job Title</label>
-                <input
-                  type="text"
-                  name="title"
-                  value={jobForm.title}
-                  onChange={handleInputChange}
-                  placeholder="Python Developer"
-                  required
-                />
-              </div>
-
-              <div className="admin-form-group">
-                <label>Company</label>
-                <input
-                  type="text"
-                  name="company"
-                  value={jobForm.company}
-                  onChange={handleInputChange}
-                  placeholder="Infosys"
-                  required
-                />
-              </div>
-
-              <div className="admin-form-group">
-                <label>Location</label>
-                <input
-                  type="text"
-                  name="location"
-                  value={jobForm.location}
-                  onChange={handleInputChange}
-                  placeholder="Chennai"
-                  required
-                />
-              </div>
-
-              <div className="admin-form-group">
-                <label>Experience (Years)</label>
-                <input
-                  type="number"
-                  name="experience"
-                  value={jobForm.experience}
-                  onChange={handleInputChange}
-                  min="0"
-                  required
-                />
-              </div>
-
-              <div className="admin-form-group admin-full-width">
-                <label>Job Description</label>
-                <textarea
-                  name="description"
-                  value={jobForm.description}
-                  onChange={handleInputChange}
-                  placeholder="Enter job description"
-                  rows="4"
-                  required
-                />
-              </div>
-
-              <div className="admin-form-group admin-full-width">
-                <label>Required Skills</label>
-                <textarea
-                  name="required_skills"
-                  value={jobForm.required_skills}
-                  onChange={handleInputChange}
-                  placeholder="Python, SQL, Django, HTML"
-                  rows="3"
-                  required
-                />
-              </div>
 
             </div>
 
-            <div className="admin-form-actions">
-              <button
-                type="submit"
-                className="admin-save-button"
-                disabled={saving}
-              >
-                {saving
-                  ? 'Saving...'
-                  : editingJobId
-                    ? 'Update Job'
-                    : 'Save Job'}
-              </button>
+          )}
 
-              <button
-                type="button"
-                className="admin-cancel-button"
-                onClick={() => setShowForm(false)}
-              >
-                Cancel
-              </button>
-            </div>
+        </section>
 
-          </form>
-        )}
+        {/* FOOTER */}
 
-        {jobs.length === 0 ? (
-          <p>No jobs found.</p>
-        ) : (
-          <div className="admin-table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Job Title</th>
-                  <th>Company</th>
-                  <th>Location</th>
-                  <th>Experience</th>
-                  <th>Required Skills</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
+        <footer className="admin-footer">
 
-              <tbody>
-                {jobs.map(job => (
-                  <tr key={job.id}>
-                    <td>{job.title}</td>
-                    <td>{job.company}</td>
-                    <td>{job.location}</td>
-                    <td>{job.experience} years</td>
-                    <td>{job.required_skills}</td>
+          <Crown size={17} />
 
-                    <td>
-                      <div className="admin-job-actions">
+          <span>CareerMatch Royal Administration</span>
 
-                        <button
-                          className="admin-edit-button"
-                          onClick={() => openEditForm(job)}
-                          title="Edit Job"
-                        >
-                          <Pencil size={16} />
-                        </button>
+          <span>Secure Management Workspace</span>
 
-                        <button
-                          className="admin-delete-button"
-                          onClick={() => handleDeleteJob(job.id)}
-                          title="Delete Job"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+        </footer>
 
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-      </section>
+      </main>
 
     </div>
   )

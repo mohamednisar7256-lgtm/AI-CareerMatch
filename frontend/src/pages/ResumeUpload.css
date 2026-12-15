@@ -1,40 +1,401 @@
 
-.skills-result {
-  max-width: 650px;
-  margin: 35px auto;
-  padding: 30px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 5px 25px #00000010;
+/* =========================================
+   ROYAL RESUME UPLOAD
+   MIDNIGHT NAVY + CHAMPAGNE GOLD
+========================================= */
+
+.resume-page {
+  min-height: 100vh;
+  padding: 0 7% 55px;
+  color: #f8f6ef;
+  font-family: Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(185, 147, 66, 0.14), transparent 35%),
+    radial-gradient(ellipse at 85% 75%, rgba(40, 65, 105, 0.2), transparent 40%),
+    #080d19;
+  position: relative;
+  overflow: hidden;
+}
+
+.resume-page * {
+  box-sizing: border-box;
+}
+
+/* NAVIGATION */
+
+.resume-nav {
+  min-height: 85px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid rgba(230, 200, 117, 0.15);
+}
+
+.resume-nav h2 {
+  margin: 0;
+  color: #f8f6ef;
+  font-size: 25px;
+  letter-spacing: 0.5px;
+}
+
+.resume-nav h2 span {
+  color: #e6c875;
+}
+
+.resume-nav a {
+  padding: 11px 18px;
+  color: #e6c875;
+  background: rgba(230, 200, 117, 0.07);
+  border: 1px solid rgba(230, 200, 117, 0.3);
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.3s ease;
+}
+
+.resume-nav a:hover {
+  background: rgba(230, 200, 117, 0.17);
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgba(230, 200, 117, 0.1);
+}
+
+/* MAIN CONTENT */
+
+.resume-content {
+  width: 100%;
+  max-width: 780px;
+  margin: 65px auto 0;
   text-align: center;
+  animation: resumeEnter 0.7s ease both;
+}
+
+@keyframes resumeEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.resume-tag {
+  display: inline-block;
+  margin: 0 0 15px;
+  color: #e6c875;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.resume-content > h1 {
+  margin: 0;
+  color: #f8f6ef;
+  font-size: clamp(30px, 5vw, 43px);
+  letter-spacing: -1px;
+}
+
+.resume-description {
+  max-width: 570px;
+  margin: 16px auto 32px;
+  color: #a8b1c2;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* UPLOAD BOX */
+
+.upload-box {
+  padding: 40px 35px;
+  background: linear-gradient(145deg, rgba(27, 41, 65, 0.96), rgba(13, 22, 38, 0.97));
+  border: 1px solid rgba(230, 200, 117, 0.28);
+  border-radius: 20px;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+  transition: 0.35s ease;
+}
+
+.upload-box:hover {
+  border-color: rgba(230, 200, 117, 0.55);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.3), 0 0 25px rgba(230, 200, 117, 0.07);
+  transform: translateY(-3px);
+}
+
+.upload-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  background: rgba(230, 200, 117, 0.1);
+  border: 1px solid rgba(230, 200, 117, 0.3);
+  border-radius: 20px;
+  font-size: 34px;
+  transition: 0.3s ease;
+}
+
+.upload-box:hover .upload-icon {
+  transform: translateY(-5px) rotate(-5deg);
+  box-shadow: 0 0 25px rgba(230, 200, 117, 0.12);
+}
+
+.upload-box h2 {
+  margin: 0 0 10px;
+  color: #f3dfac;
+  font-size: 22px;
+}
+
+.upload-box > p {
+  margin: 0 0 25px;
+  color: #a8b1c2;
+  font-size: 13px;
+}
+
+/* FILE INPUT */
+
+.file-label {
+  width: 100%;
+  max-width: 280px;
+  min-height: 48px;
+  margin: 0 auto 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 20px;
+  color: #111827;
+  background: linear-gradient(135deg, #b99342, #f2dc9b, #c8a653);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.file-label:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(230, 200, 117, 0.2);
+}
+
+.file-label input {
+  display: none;
+}
+
+/* SELECTED FILE */
+
+.selected-file {
+  max-width: 420px;
+  margin: 0 auto 20px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(230, 200, 117, 0.08);
+  border: 1px solid rgba(230, 200, 117, 0.25);
+  border-radius: 9px;
+  animation: resumeEnter 0.3s ease;
+}
+
+.selected-file span {
+  font-size: 19px;
+}
+
+.selected-file p {
+  margin: 0;
+  color: #f3dfac;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* UPLOAD BUTTON */
+
+.upload-box button {
+  width: 100%;
+  max-width: 420px;
+  min-height: 49px;
+  margin: 5px auto 0;
+  display: block;
+  color: #111827;
+  background: linear-gradient(135deg, #b99342, #f2dc9b, #c8a653);
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.upload-box button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: skewX(-20deg);
+  transition: 0.6s ease;
+}
+
+.upload-box button:hover:not(:disabled)::before {
+  left: 140%;
+}
+
+.upload-box button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 25px rgba(230, 200, 117, 0.2);
+}
+
+.upload-box button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* MESSAGE */
+
+.upload-message {
+  margin: 18px 0 0 !important;
+  padding: 12px 14px;
+  color: #f3dfac !important;
+  background: rgba(230, 200, 117, 0.09);
+  border: 1px solid rgba(230, 200, 117, 0.25);
+  border-radius: 8px;
+  font-size: 12px !important;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  animation: resumeEnter 0.3s ease;
+}
+
+/* SKILLS RESULT */
+
+.skills-result {
+  margin-top: 30px;
+  padding: 30px;
+  text-align: left;
+  background: linear-gradient(145deg, rgba(27, 41, 65, 0.96), rgba(13, 22, 38, 0.97));
+  border: 1px solid rgba(230, 200, 117, 0.3);
+  border-radius: 17px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  animation: resumeEnter 0.5s ease both;
 }
 
 .skills-result h2 {
-  color: #172554;
-  margin-bottom: 12px;
+  margin: 0 0 10px;
+  color: #f3dfac;
+  font-size: 21px;
 }
 
-.skills-result p {
-  color: #64748b;
+.skills-result > p {
+  color: #a8b1c2;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .skills-list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin: 25px 0;
+  gap: 9px;
+  margin: 20px 0;
 }
 
 .skill-tag {
-  padding: 10px 18px;
-  background: #eef2ff;
-  color: #5145cd;
+  padding: 8px 13px;
+  color: #e8d69e;
+  background: rgba(230, 200, 117, 0.09);
+  border: 1px solid rgba(230, 200, 117, 0.25);
   border-radius: 20px;
-  font-weight: bold;
-  font-size: 14px;
+  font-size: 12px;
+  transition: 0.25s ease;
+}
+
+.skill-tag:hover {
+  color: #111827;
+  background: #e6c875;
+  transform: translateY(-3px);
 }
 
 .skills-result h3 {
-  color: #172554;
+  margin: 20px 0;
+  color: #e6c875;
+  font-size: 15px;
+}
+
+.skills-result a {
+  display: inline-flex;
+  justify-content: center;
+  padding: 12px 18px;
+  color: #111827;
+  background: linear-gradient(135deg, #b99342, #f2dc9b);
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+
+.skills-result a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgba(230, 200, 117, 0.17);
+}
+
+/* BOTTOM NOTE */
+
+.resume-note {
+  margin: 25px 0 0;
+  color: #8290a5;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .resume-page {
+    padding: 0 5% 40px;
+  }
+
+  .resume-nav {
+    min-height: 72px;
+  }
+
+  .resume-nav h2 {
+    font-size: 21px;
+  }
+
+  .resume-nav a {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .resume-content {
+    margin-top: 45px;
+  }
+
+  .resume-description {
+    font-size: 13px;
+  }
+
+  .upload-box {
+    padding: 30px 18px;
+  }
+
+  .skills-result {
+    padding: 23px 18px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-page *,
+  .resume-page *::before,
+  .resume-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

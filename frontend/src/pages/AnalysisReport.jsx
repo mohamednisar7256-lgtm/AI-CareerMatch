@@ -4,6 +4,20 @@ import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  BriefcaseBusiness,
+  CheckCircle2,
+  Download,
+  FileText,
+  MapPin,
+  Sparkles,
+  Target,
+  TrendingUp,
+  XCircle
+} from 'lucide-react'
 import './AnalysisReport.css'
 
 function AnalysisReport() {
@@ -122,7 +136,7 @@ function AnalysisReport() {
           getMissingSkills(bestJob).join(', ') || 'None'
         ]],
         styles: { fontSize: 9, cellPadding: 4 },
-        headStyles: { fillColor: [35, 85, 145] }
+        headStyles: { fillColor: [185, 145, 63] }
       })
     }
 
@@ -147,7 +161,7 @@ function AnalysisReport() {
       ]],
       body: tableData,
       styles: { fontSize: 8, cellPadding: 3 },
-      headStyles: { fillColor: [35, 85, 145] }
+      headStyles: { fillColor: [185, 145, 63] }
     })
 
     doc.save('AI-CareerMatch-Analysis-Report.pdf')
@@ -155,18 +169,22 @@ function AnalysisReport() {
 
   if (loading) {
     return (
-      <div className="analysis-report">
-        <h2>Loading Report...</h2>
+      <div className="analysis-report report-loading">
+        <div className="report-loader">
+          <Sparkles size={35} />
+        </div>
+        <h2>Preparing Your Report</h2>
+        <p>Analyzing your career opportunities...</p>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="analysis-report">
+      <div className="analysis-report report-error">
+        <FileText size={45} />
         <h2>{error}</h2>
         <Link to="/upload-resume">Upload Resume</Link>
-        <br />
         <Link to="/dashboard">Back to Dashboard</Link>
       </div>
     )
@@ -174,72 +192,249 @@ function AnalysisReport() {
 
   return (
     <div className="analysis-report">
-      <h1>Analysis Report</h1>
-      <p>Your Resume-Based Job Matching Report</p>
 
-      <div className="report-stats">
-        <div className="report-card">
-          <h3>Jobs Analyzed</h3>
-          <h2>{jobs.length}</h2>
+      <nav className="report-nav">
+        <Link to="/dashboard" className="report-brand">
+          Career<span>Match</span>
+        </Link>
+
+        <Link to="/dashboard" className="report-back">
+          <ArrowLeft size={16} />
+          Dashboard
+        </Link>
+      </nav>
+
+      <header className="report-header">
+        <div className="report-eyebrow">
+          <Sparkles size={15} />
+          AI POWERED CAREER INTELLIGENCE
         </div>
 
-        <div className="report-card">
-          <h3>Average Job Match</h3>
-          <h2>{averageMatch}%</h2>
+        <h1>Analysis <span>Report</span></h1>
+
+        <p>
+          Your resume-based job matching and career performance report.
+        </p>
+
+        <div className="report-date">
+          <FileText size={15} />
+          Generated on {new Date().toLocaleDateString()}
         </div>
+      </header>
 
-        <div className="report-card">
-          <h3>Best Job Match</h3>
-          <h2>{bestJob ? `${getMatch(bestJob)}%` : '0%'}</h2>
-        </div>
+      <main className="report-container">
 
-        <div className="report-card">
-          <h3>Matched Skills</h3>
-          <h2>{bestJob ? getMatchedSkills(bestJob).length : 0}</h2>
-        </div>
-      </div>
+        <section className="report-stats">
 
-      {bestJob && (
-        <div className="best-match">
-          <h2>Best Matching Job</h2>
-          <h3>{bestJob.title}</h3>
-          <p>Company: {bestJob.company}</p>
-          <p>Location: {bestJob.location}</p>
-          <h3>Match: {getMatch(bestJob)}%</h3>
-
-          <h4>Matched Skills</h4>
-          <p>{getMatchedSkills(bestJob).join(', ') || 'None'}</p>
-
-          <h4>Missing Skills</h4>
-          <p>{getMissingSkills(bestJob).join(', ') || 'None'}</p>
-        </div>
-      )}
-
-      <div className="all-jobs">
-        <h2>All Job Recommendations</h2>
-
-        {jobs.map((job, index) => (
-          <div className="job-report-card" key={job.id || index}>
-            <h3>{job.title}</h3>
-            <p>{job.company} - {job.location}</p>
-            <p>Match Percentage: {getMatch(job)}%</p>
+          <div className="report-card">
+            <div className="report-icon">
+              <BriefcaseBusiness size={23} />
+            </div>
+            <p>Jobs Analyzed</p>
+            <h2>{jobs.length}</h2>
+            <span>Available opportunities</span>
           </div>
-        ))}
-      </div>
 
-      <button
-        className="download-button"
-        onClick={downloadPDF}
-        disabled={jobs.length === 0}
-      >
-        Download PDF Report
-      </button>
+          <div className="report-card">
+            <div className="report-icon">
+              <TrendingUp size={23} />
+            </div>
+            <p>Average Job Match</p>
+            <h2>{averageMatch}%</h2>
+            <span>Overall matching score</span>
+          </div>
 
-      <div className="report-links">
-        <Link to="/skill-gap">View Skill Gap</Link>
-        <Link to="/learning-roadmap">View Learning Roadmap</Link>
-        <Link to="/dashboard">Back to Dashboard</Link>
-      </div>
+          <div className="report-card">
+            <div className="report-icon">
+              <Award size={23} />
+            </div>
+            <p>Best Job Match</p>
+            <h2>{bestJob ? `${getMatch(bestJob)}%` : '0%'}</h2>
+            <span>Highest matching opportunity</span>
+          </div>
+
+          <div className="report-card">
+            <div className="report-icon">
+              <Target size={23} />
+            </div>
+            <p>Matched Skills</p>
+            <h2>{bestJob ? getMatchedSkills(bestJob).length : 0}</h2>
+            <span>Skills matching best job</span>
+          </div>
+
+        </section>
+
+        {bestJob && (
+          <section className="best-match">
+
+            <div className="best-match-top">
+              <div>
+                <div className="best-match-label">
+                  <Award size={17} />
+                  TOP RECOMMENDATION
+                </div>
+
+                <h2>Best Matching Job</h2>
+                <h3>{bestJob.title}</h3>
+              </div>
+
+              <div className="best-score">
+                <span>AI MATCH</span>
+                <strong>{getMatch(bestJob)}%</strong>
+              </div>
+            </div>
+
+            <div className="best-job-info">
+              <span>
+                <BriefcaseBusiness size={16} />
+                {bestJob.company || 'Company not available'}
+              </span>
+
+              <span>
+                <MapPin size={16} />
+                {bestJob.location || 'Location not available'}
+              </span>
+            </div>
+
+            <div className="best-match-divider" />
+
+            <div className="report-skills-grid">
+
+              <div className="report-skill-section">
+                <h4>
+                  <CheckCircle2 size={18} />
+                  Matched Skills
+                </h4>
+
+                <div className="report-skill-tags">
+                  {getMatchedSkills(bestJob).length > 0 ? (
+                    getMatchedSkills(bestJob).map((skill, index) => (
+                      <span className="matched-skill" key={index}>
+                        {skill}
+                      </span>
+                    ))
+                  ) : (
+                    <p>No matched skills found.</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="report-skill-section">
+                <h4>
+                  <XCircle size={18} />
+                  Missing Skills
+                </h4>
+
+                <div className="report-skill-tags">
+                  {getMissingSkills(bestJob).length > 0 ? (
+                    getMissingSkills(bestJob).map((skill, index) => (
+                      <span className="missing-skill" key={index}>
+                        {skill}
+                      </span>
+                    ))
+                  ) : (
+                    <p>No missing skills found.</p>
+                  )}
+                </div>
+              </div>
+
+            </div>
+
+          </section>
+        )}
+
+        <section className="all-jobs">
+
+          <div className="all-jobs-heading">
+            <div>
+              <h2>All Job Recommendations</h2>
+              <p>Compare your matching scores across job roles.</p>
+            </div>
+
+            <span>{jobs.length} Opportunities</span>
+          </div>
+
+          {jobs.length > 0 ? (
+            jobs.map((job, index) => (
+              <div className="job-report-card" key={job.id || index}>
+
+                <div className="job-report-number">
+                  {String(index + 1).padStart(2, '0')}
+                </div>
+
+                <div className="job-report-info">
+                  <h3>{job.title || 'Job Role'}</h3>
+                  <p>
+                    {job.company || 'Company'} · {job.location || 'Location'}
+                  </p>
+
+                  <div className="job-match-track">
+                    <div
+                      style={{
+                        width: `${Math.min(100, Math.max(0, getMatch(job)))}%`
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="job-report-score">
+                  <strong>{getMatch(job)}%</strong>
+                  <span>AI Match</span>
+                </div>
+
+              </div>
+            ))
+          ) : (
+            <div className="report-empty">
+              <BriefcaseBusiness size={35} />
+              <h3>No Job Recommendations</h3>
+              <p>Upload your resume to discover matching opportunities.</p>
+              <Link to="/upload-resume">Upload Resume</Link>
+            </div>
+          )}
+
+        </section>
+
+        <section className="report-download-section">
+          <div className="download-icon">
+            <FileText size={30} />
+          </div>
+
+          <div className="download-info">
+            <h3>Download Your Career Report</h3>
+            <p>Save your AI analysis as a PDF document.</p>
+          </div>
+
+          <button
+            className="download-button"
+            onClick={downloadPDF}
+            disabled={jobs.length === 0}
+          >
+            <Download size={18} />
+            Download PDF
+          </button>
+        </section>
+
+        <section className="report-links">
+          <Link to="/skill-gap">
+            <Target size={17} />
+            View Skill Gap
+            <ArrowRight size={16} />
+          </Link>
+
+          <Link to="/learning-roadmap">
+            <TrendingUp size={17} />
+            Learning Roadmap
+            <ArrowRight size={16} />
+          </Link>
+
+          <Link to="/dashboard">
+            <ArrowLeft size={17} />
+            Back to Dashboard
+          </Link>
+        </section>
+
+      </main>
     </div>
   )
 }

@@ -1,128 +1,293 @@
 
+/* =========================================
+   CAREERMATCH - ROYAL GLOBAL THEME
+   MIDNIGHT NAVY + CHAMPAGNE GOLD
+========================================= */
+
+:root {
+  --royal-bg: #080d19;
+  --royal-surface: #111c30;
+  --royal-card: #17243a;
+  --royal-gold: #e6c875;
+  --royal-gold-light: #f5e4ad;
+  --royal-text: #f8f6ef;
+  --royal-muted: #a8b1c2;
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: Arial, sans-serif;
-  background: #f8fafc;
-  color: #172033;
+  background: var(--royal-bg);
+  color: var(--royal-text);
+  overflow-x: hidden;
 }
 
-.navbar {
-  height: 75px;
-  padding: 0 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: white;
-}
-
-.navbar h2 span {
-  color: #635bff;
-}
-
-.nav-links {
-  display: flex;
-  gap: 35px;
-}
-
-.nav-links a {
-  text-decoration: none;
-  color: #475569;
-}
+/* GLOBAL BUTTON */
 
 button {
   border: none;
   cursor: pointer;
+  font-family: inherit;
 }
 
-.login-btn, .start-btn {
-  background: #635bff;
-  color: white;
-  padding: 13px 25px;
-  border-radius: 8px;
-  font-weight: bold;
-}
+/* =========================================
+   NAVBAR
+========================================= */
 
-.hero {
-  min-height: 520px;
-  padding: 80px 10%;
+.navbar {
+  min-height: 78px;
+  padding: 0 8%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 40px;
-  background: linear-gradient(120deg, #eef2ff, #f8fafc);
+  background: rgba(8, 13, 25, 0.94);
+  border-bottom: 1px solid rgba(230, 200, 117, 0.2);
+  position: relative;
+  z-index: 10;
+  backdrop-filter: blur(15px);
+}
+
+.navbar h2 {
+  color: var(--royal-text);
+  font-size: 25px;
+  letter-spacing: 0.5px;
+}
+
+.navbar h2 span {
+  color: var(--royal-gold);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.nav-links a {
+  position: relative;
+  text-decoration: none;
+  color: #c4cad5;
+  font-size: 14px;
+  transition: 0.3s ease;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 2px;
+  left: 0;
+  bottom: -7px;
+  background: var(--royal-gold);
+  transition: 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: var(--royal-gold);
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* NAVBAR BUTTONS */
+
+.login-btn,
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #b99342, #f2dc9b, #c8a653);
+  color: #111827;
+  padding: 13px 25px;
+  border-radius: 8px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.login-btn:hover,
+.start-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(230, 200, 117, 0.22);
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero {
+  min-height: 570px;
+  padding: 85px 10%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 50px;
+  position: relative;
+  background:
+    radial-gradient(circle at 80% 30%, rgba(185, 147, 66, 0.13), transparent 32%),
+    radial-gradient(circle at 10% 80%, rgba(43, 70, 112, 0.2), transparent 35%),
+    linear-gradient(120deg, #080d19, #111c30);
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  top: -160px;
+  right: 10%;
+  border-radius: 50%;
+  background: rgba(230, 200, 117, 0.06);
+  filter: blur(70px);
+  pointer-events: none;
 }
 
 .hero-content {
   max-width: 620px;
+  position: relative;
+  z-index: 1;
+  animation: heroEnter 0.8s ease both;
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .tag {
-  color: #635bff;
+  color: var(--royal-gold);
   font-weight: bold;
   letter-spacing: 2px;
   margin-bottom: 20px;
+  font-size: 12px;
 }
 
 .hero h1 {
-  font-size: 48px;
+  color: var(--royal-text);
+  font-size: clamp(36px, 5vw, 54px);
   line-height: 1.2;
 }
 
 .hero h1 span {
   display: block;
-  color: #635bff;
+  color: var(--royal-gold);
+  background: linear-gradient(90deg, #b99342, #f5e4ad, #c8a653);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .description {
-  color: #64748b;
-  line-height: 1.8;
-  margin: 22px 0;
+  color: var(--royal-muted);
+  line-height: 1.9;
+  margin: 24px 0;
+  font-size: 15px;
+  max-width: 550px;
 }
 
+/* =========================================
+   HERO CARD
+========================================= */
+
 .hero-card {
-  background: white;
+  background: linear-gradient(145deg, rgba(27, 41, 65, 0.96), rgba(13, 22, 38, 0.97));
   padding: 35px;
-  border-radius: 18px;
-  width: 300px;
-  box-shadow: 0 15px 40px #00000012;
+  border-radius: 20px;
+  width: 320px;
+  min-width: 280px;
+  border: 1px solid rgba(230, 200, 117, 0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 1;
+  animation: cardFloat 4s ease-in-out infinite;
+  transition: 0.3s ease;
+}
+
+.hero-card:hover {
+  border-color: var(--royal-gold);
+  box-shadow: 0 20px 55px rgba(230, 200, 117, 0.12);
+}
+
+@keyframes cardFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 .hero-card h1 {
-  color: #635bff;
+  color: var(--royal-gold);
   margin: 20px 0;
+  font-size: 38px;
 }
 
 .hero-card p {
-  color: #64748b;
+  color: var(--royal-muted);
   margin: 12px 0;
+  font-size: 13px;
 }
 
+/* PROGRESS BAR */
+
 .progress {
-  background: #e2e8f0;
+  background: rgba(255, 255, 255, 0.1);
   height: 9px;
   border-radius: 10px;
   margin: 20px 0;
+  overflow: hidden;
 }
 
 .progress div {
   width: 92%;
   height: 100%;
-  background: #635bff;
+  background: linear-gradient(90deg, #b99342, #f5e4ad);
   border-radius: 10px;
+  box-shadow: 0 0 12px rgba(230, 200, 117, 0.4);
+  animation: progressLoad 1.5s ease;
 }
 
+@keyframes progressLoad {
+  from {
+    width: 0;
+  }
+  to {
+    width: 92%;
+  }
+}
+
+/* =========================================
+   FEATURES
+========================================= */
+
 .features {
-  padding: 65px 8%;
+  padding: 75px 8%;
   text-align: center;
+  background: #080d19;
 }
 
 .features h2 {
-  margin-bottom: 35px;
+  margin-bottom: 40px;
+  color: var(--royal-text);
+  font-size: 30px;
 }
 
 .feature-grid {
@@ -132,33 +297,121 @@ button {
 }
 
 .feature-card {
-  padding: 30px;
-  background: white;
-  border-radius: 14px;
-  box-shadow: 0 5px 20px #00000008;
+  padding: 32px;
+  background: linear-gradient(145deg, rgba(27, 41, 65, 0.94), rgba(13, 22, 38, 0.97));
+  border: 1px solid rgba(230, 200, 117, 0.17);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  transition: 0.35s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-9px);
+  border-color: rgba(230, 200, 117, 0.55);
+  box-shadow: 0 15px 35px rgba(230, 200, 117, 0.08);
+}
+
+.feature-card h3 {
+  color: var(--royal-gold);
+  margin-bottom: 12px;
 }
 
 .feature-card p {
-  color: #64748b;
-  line-height: 1.6;
+  color: var(--royal-muted);
+  line-height: 1.8;
   margin-top: 15px;
+  font-size: 13px;
+}
+
+/* =========================================
+   GENERAL LINK EFFECTS
+========================================= */
+
+a {
+  transition: color 0.25s ease;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 70px 7%;
+    gap: 30px;
+  }
+
+  .hero-card {
+    width: 290px;
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 700px) {
-  .hero {
-    flex-direction: column;
-    padding: 50px 7%;
-  }
-
-  .hero h1 {
-    font-size: 34px;
+  .navbar {
+    padding: 0 5%;
+    min-height: 70px;
   }
 
   .nav-links {
     display: none;
   }
 
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 55px 7%;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+  }
+
+  .hero-card {
+    width: 100%;
+    max-width: 380px;
+    align-self: center;
+  }
+
   .feature-grid {
     grid-template-columns: 1fr;
+  }
+
+  .features {
+    padding: 55px 6%;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero h1 {
+    font-size: 31px;
+  }
+
+  .navbar h2 {
+    font-size: 21px;
+  }
+
+  .login-btn,
+  .start-btn {
+    padding: 11px 17px;
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
