@@ -33,9 +33,45 @@ function AdminRoute({ children }) {
 
 function Home() {
   return (
-    <div>
+    <div style={{ padding: '30px', textAlign: 'center' }}>
+
       <h1>Welcome to CareerMatch!</h1>
-      <p>Discover jobs that match your skills and build your career.</p>
+
+      <p>
+        Discover jobs that match your skills and build your career.
+      </p>
+
+      <div style={{ margin: '25px 0' }}>
+
+        <Link to="/register" style={{ textDecoration: 'none' }}>
+          <button style={{
+            padding: '12px 25px',
+            margin: '10px',
+            backgroundColor: '#2563eb',
+            color: 'white',
+            border: 'none',
+            borderRadius: '8px',
+            cursor: 'pointer'
+          }}>
+            Create Account / Register
+          </button>
+        </Link>
+
+        <Link to="/login" style={{ textDecoration: 'none' }}>
+          <button style={{
+            padding: '12px 25px',
+            margin: '10px',
+            backgroundColor: '#16a34a',
+            color: 'white',
+            border: 'none',
+            borderRadius: '8px',
+            cursor: 'pointer'
+          }}>
+            Login
+          </button>
+        </Link>
+
+      </div>
 
       <h3>Resume Analysis</h3>
       <p>Upload your resume and analyze your skills.</p>
@@ -50,6 +86,7 @@ function Home() {
 
       <h3>My Profile</h3>
       <Link to="/profile">View Profile</Link>
+
     </div>
   )
 }
@@ -57,8 +94,11 @@ function Home() {
 function App() {
   return (
     <Routes>
+
       <Route path="/" element={<Home />} />
+
       <Route path="/login" element={<Login />} />
+
       <Route path="/register" element={<Register />} />
 
       <Route
@@ -123,6 +163,7 @@ function App() {
           </AdminRoute>
         }
       />
+
     </Routes>
   )
 }
